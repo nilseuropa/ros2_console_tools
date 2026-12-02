@@ -384,6 +384,13 @@ bool TopicMonitorScreen::launch_selected_visualizer() {
     return true;
   }
 
+  if (topic_type == "sensor_msgs/msg/CompressedImage") {
+    flushinp();
+    (void)run_image_viewer_tool(topic_name, true, ImageSourceType::Compressed);
+    backend_->status_line_ = "Returned from image_viewer for " + topic_name + ".";
+    return true;
+  }
+
   if (topic_type == "sensor_msgs/msg/Joy") {
     flushinp();
     (void)run_joy_viewer_tool(topic_name, true);

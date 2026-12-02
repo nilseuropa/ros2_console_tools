@@ -339,8 +339,10 @@ int image_color_attr(const ImageFrame & frame, bool color_enabled, RgbColor colo
 
 }  // namespace
 
-int run_image_viewer_tool(const std::string & topic, bool embedded_mode) {
-  auto backend = std::make_shared<ImageViewerBackend>(topic);
+int run_image_viewer_tool(
+  const std::string & topic, bool embedded_mode, ImageSourceType source_type)
+{
+  auto backend = std::make_shared<ImageViewerBackend>(topic, source_type);
   ImageViewerScreen screen(backend, embedded_mode);
 
   rclcpp::executors::SingleThreadedExecutor executor;

@@ -43,7 +43,7 @@ ros2 run ros2_console_tools topic_monitor
 | Binary | Purpose | Highlights |
 | --- | --- | --- |
 | `map_viewer` | Render `nav_msgs/msg/OccupancyGrid` in the terminal. | Rotated map rendering, costmap-style block default, braille Unicode mode, legend and monochrome controls. |
-| `image_viewer` | Render `sensor_msgs/msg/Image` in the terminal. | Fast mono shade default, optional color and braille modes, zoom, pan, invert, frame freeze. |
+| `image_viewer` | Render `sensor_msgs/msg/Image` and `sensor_msgs/msg/CompressedImage` (JPEG/PNG) in the terminal. | Fast mono shade default, optional color and braille modes, zoom, pan, invert, frame freeze. Use `-p transport:=compressed` for compressed topics. |
 | `joy_viewer` | Visualize `sensor_msgs/msg/Joy` in the terminal. | Axis bars, button states, generic stick pads, frame freeze. |
 | `imu_viewer` | Visualize `sensor_msgs/msg/Imu` in the terminal. | Angular velocity and acceleration bars, orientation readout, orientation-derived tilt, covariance state. |
 | `laser_scan_viewer` | Visualize `sensor_msgs/msg/LaserScan` in the terminal. | Braille top-down polar scan plot on Unicode terminals, point-glyph mode, range zoom, invalid range markers, frame freeze. |
@@ -90,7 +90,7 @@ ROS-backed tools use `rclcpp::Node` backends for subscriptions, clients, graph q
 ## Notable Integration Points
 
 - `node_commander` is the main ROS entry point and launcher hub.
-- `topic_monitor` can open `map_viewer` for occupancy grids, `image_viewer` for image topics, `joy_viewer` for joystick topics, `imu_viewer` for IMU topics, and `laser_scan_viewer` for LaserScan topics.
+- `topic_monitor` can open `map_viewer` for occupancy grids, `image_viewer` for image and compressed image topics, `joy_viewer` for joystick topics, `imu_viewer` for IMU topics, and `laser_scan_viewer` for LaserScan topics.
 
 ## Notes
 

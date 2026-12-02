@@ -3,6 +3,7 @@
 
 #include <builtin_interfaces/msg/time.hpp>
 #include <rclcpp/rclcpp.hpp>
+#include <sensor_msgs/msg/compressed_image.hpp>
 #include <sensor_msgs/msg/image.hpp>
 
 #include <chrono>
@@ -15,7 +16,17 @@
 
 namespace ros2_console_tools {
 
-int run_image_viewer_tool(const std::string & topic = "", bool embedded_mode = false);
+// Message type the viewer subscribes to: sensor_msgs/msg/Image (Raw) or
+// sensor_msgs/msg/CompressedImage (Compressed). Seeds the `transport` parameter.
+enum class ImageSourceType {
+  Raw = 0,
+  Compressed = 1,
+};
+
+int run_image_viewer_tool(
+  const std::string & topic = "",
+  bool embedded_mode = false,
+  ImageSourceType source_type = ImageSourceType::Raw);
 
 struct ImageFrame {
   std::string topic;
@@ -40,24 +51,33 @@ class ImageViewerScreen;
 
 class ImageViewerBackend : public rclcpp::Node {
 public:
-  explicit ImageViewerBackend(const std::string & topic = "");
+  explicit ImageViewerBackend(
+    const std::string & topic = "",
+    ImageSourceType source_type = ImageSourceType::Raw);
 
 private:
   friend class ImageViewerScreen;
 
   using Image = sensor_msgs::msg::Image;
+  using CompressedImage = sensor_msgs::msg::CompressedImage;
 
   void image_callback(Image::ConstSharedPtr message);
+  void compressed_image_callback(CompressedImage::ConstSharedPtr message);
+  void store_decode_result(bool decoded, std::shared_ptr<ImageFrame> frame, std::string error);
   std::shared_ptr<const ImageFrame> latest_frame_snapshot() const;
   std::string latest_error_snapshot() const;
   bool decode_to_frame(const Image & message, ImageFrame & frame, std::string & error) const;
+  bool decode_compressed_to_frame(
+    const CompressedImage & message, ImageFrame & frame, std::string & error) const;
 
   std::string topic_;
+  ImageSourceType source_type_{ImageSourceType::Raw};
   double render_hz_{10.0};
   mutable std::mutex latest_frame_mutex_;
   std::shared_ptr<ImageFrame> latest_frame_;
   std::string latest_error_;
   rclcpp::Subscription<Image>::SharedPtr subscription_;
+  rclcpp::Subscription<CompressedImage>::SharedPtr compressed_subscription_;
 };
 
 class ImageViewerScreen {

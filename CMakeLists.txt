@@ -30,6 +30,7 @@ find_library(NCURSESW_LIBRARY NAMES ncursesw)
 find_package(diagnostic_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(nav_msgs REQUIRED)
+find_package(OpenCV REQUIRED COMPONENTS core imgcodecs)
 find_package(rclcpp REQUIRED)
 find_package(rcl_interfaces REQUIRED)
 find_package(sensor_msgs REQUIRED)
@@ -72,7 +73,8 @@ ament_target_dependencies(image_viewer_lib
   sensor_msgs
 )
 target_include_directories(image_viewer_lib PUBLIC ${CURSES_INCLUDE_DIR} include)
-target_link_libraries(image_viewer_lib ${NCURSESW_LIBRARY})
+target_include_directories(image_viewer_lib PRIVATE ${OpenCV_INCLUDE_DIRS})
+target_link_libraries(image_viewer_lib ${NCURSESW_LIBRARY} ${OpenCV_LIBS})
 
 add_executable(image_viewer src/image_viewer.cpp)
 ament_target_dependencies(image_viewer
@@ -505,9 +507,10 @@ if(BUILD_TESTING)
       rclcpp
       sensor_msgs
     )
-    target_include_directories(image_viewer_backend_test PRIVATE ${CURSES_INCLUDE_DIR} include)
+    target_include_directories(image_viewer_backend_test PRIVATE ${CURSES_INCLUDE_DIR} include ${OpenCV_INCLUDE_DIRS})
     target_link_libraries(image_viewer_backend_test
       image_viewer_lib
+      ${OpenCV_LIBS}
     )
   endif()
 
